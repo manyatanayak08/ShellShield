@@ -1,0 +1,13 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large dataset files (>100MB exceeds GitHub push limit)
+data/rockyou.txt
+
+# Temporary or system files
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

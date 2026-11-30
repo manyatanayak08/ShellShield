@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShellShield — Password Security Analyzer</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: #121215;
+      --border: #27272a;
+      --border-focus: #52525b;
+      --text-main: #f4f4f5;
+      --text-muted: #71717a;
+      --text-dim: #a1a1aa;
+      --accent-red: #ef4444;
+      --accent-red-bg: #450a0a;
+      --accent-yellow: #f59e0b;
+      --accent-yellow-bg: #451a03;
+      --accent-green: #10b981;
+      --accent-green-bg: #022c22;
+      --font-mono: "SF Mono", "JetBrains Mono", Consolas, "Fira Code", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 32px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Minimal Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span.badge {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+    }
+
+    .db-status {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .db-status strong {
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 4px 10px 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tab-btn.active {
+      color: var(--text-main);
+      border-bottom-color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Input section */
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-wrapper {
+      display: flex;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--border-focus);
+    }
+
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .toggle-visibility {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 0 12px;
+      cursor: pointer;
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .toggle-visibility:hover {
+      color: var(--text-main);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border: 1px solid transparent;
+    }
+
+    .status-badge.weak {
+      color: var(--accent-red);
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red);
+    }
+
+    .status-badge.medium {
+      color: var(--accent-yellow);
+      background: var(--accent-yellow-bg);
+      border-color: var(--accent-yellow);
+    }
+
+    .status-badge.strong {
+      color: var(--accent-green);
+      background: var(--accent-green-bg);
+      border-color: var(--accent-green);
+    }
+
+    .status-badge.clean {
+      color: var(--accent-green);
+      border-color: var(--accent-green);
+      background: transparent;
+    }
+
+    .status-badge.breached {
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+      background: transparent;
+    }
+
+    /* Details Table / Panel */
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .rules-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      list-style: none;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .rule-item.pass {
+      color: var(--text-main);
+    }
+
+    .indicator {
+      display: inline-block;
+      width: 12px;
+      font-weight: 700;
+    }
+
+    .indicator.pass { color: var(--accent-green); }
+    .indicator.fail { color: var(--accent-red); }
+
+    /* Metadata details */
+    .metadata-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid #1a1a1e;
+      font-size: 12px;
+    }
+
+    .metadata-row:last-child {
+      border-bottom: none;
+    }
+
+    .metadata-row .meta-key {
+      color: var(--text-muted);
+    }
+
+    .metadata-row .meta-val {
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    /* Batch section */
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    .btn {
+      background: #27272a;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 8px 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 8px;
+    }
+
+    .btn:hover {
+      background: #3f3f46;
+    }
+
+    .batch-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 12px;
+    }
+
+    .batch-table th, .batch-table td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .batch-table th {
+      background: #17171a;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Audit Logs */
+    .log-stream {
+      background: #050507;
+      border: 1px solid var(--border);
+      padding: 12px;
+      font-size: 11px;
+      color: #a1a1aa;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        shellshield
+        <span class="badge">cset-213</span>
+      </div>
+      <div class="db-status">
+        Database: <strong id="db-label">RockYou (14.3M)</strong>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('single')">Single Check</button>
+      <button class="tab-btn" onclick="switchTab('batch')">Batch Mode</button>
+      <button class="tab-btn" onclick="switchTab('logs')">Audit Logs</button>
+    </div>
+
+    <!-- TAB 1: SINGLE CHECK -->
+    <section id="tab-single">
+      <div class="input-group">
+        <label for="pwd-input">Password input</label>
+        <div class="input-wrapper">
+          <input type="password" id="pwd-input" placeholder="Type password to evaluate..." autofocus autocomplete="off" spellcheck="false">
+          <button class="toggle-visibility" id="toggle-vis" type="button" onclick="toggleVisibility()">Show</button>
+        </div>
+      </div>
+
+      <!-- Live Metrics Grid -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Strength</div>
+          <div class="metric-value" id="val-rating">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Shannon Entropy</div>
+          <div class="metric-value" id="val-entropy">0.0 bits</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Breach Status</div>
+          <div class="metric-value" id="val-breach">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Crack Time</div>
+          <div class="metric-value" id="val-crack">—</div>
+        </div>
+      </div>
+
+      <!-- Character Rules Checklist -->
+      <div class="panel">
+        <div class="panel-title">Character Hygiene Rules</div>
+        <ul class="rules-list">
+          <li class="rule-item" id="rule-len8">
+            <span class="indicator fail" id="ind-len8">✗</span> Length ≥ 8 characters
+          </li>
+          <li class="rule-item" id="rule-len12">
+            <span class="indicator fail" id="ind-len12">✗</span> Recommended ≥ 12 characters
+          </li>
+          <li class="rule-item" id="rule-upper">
+            <span class="indicator fail" id="ind-upper">✗</span> Uppercase letter (A-Z)
+          </li>
+          <li class="rule-item" id="rule-lower">
+            <span class="indicator fail" id="ind-lower">✗</span> Lowercase letter (a-z)
+          </li>
+          <li class="rule-item" id="rule-digit">
+            <span class="indicator fail" id="ind-digit">✗</span> Digit (0-9)
+          </li>
+          <li class="rule-item" id="rule-symbol">
+            <span class="indicator fail" id="ind-symbol">✗</span> Special symbol (!@#$%^&*)
+          </li>
+        </ul>
+      </div>
+
+      <!-- Cryptographic Metadata -->
+      <div class="panel">
+        <div class="panel-title">Cryptographic Details</div>
+        <div class="metadata-row">
+          <span class="meta-key">SHA-1 Hash</span>
+          <span class="meta-val" id="meta-sha1">—</span>
+        </div>
+        <div class="metadata-row">
+          <span class="meta-key">Length</span>
+          <span class="meta-val" id="meta-length">0 characters</span>
+        </div>
+        <div class="metadata-row">
+          <span class="meta-key">Banned Word Match</span>
+          <span class="meta-val" id="meta-banned">None</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BATCH MODE -->
+    <section id="tab-batch" class="hidden">
+      <div class="input-group">
+        <label for="batch-input">Paste passwords (one per line)</label>
+        <textarea id="batch-input" placeholder="123456&#10;dragon&#10;Admin@2024!&#10;K9#mQ!9vLz$2@Wp"></textarea>
+        <button class="btn" onclick="runBatchCheck()">Analyze Batch</button>
+      </div>
+
+      <div id="batch-results-panel" class="hidden">
+        <div class="panel-title">Batch Results Summary</div>
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Password</th>
+              <th>Entropy</th>
+              <th>Crack Time</th>
+              <th>Rating</th>
+              <th>Breach</th>
+            </tr>
+          </thead>
+          <tbody id="batch-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDIT LOGS -->
+    <section id="tab-logs" class="hidden">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+        <label>Audit Trail (logs/reports.log)</label>
+        <button class="btn" style="padding: 3px 8px; font-size: 10px; margin-top: 0;" onclick="loadLogs()">Refresh</button>
+      </div>
+      <div class="log-stream" id="log-content">Loading logs...</div>
+    </section>
+
+    <footer>
+      <span>ShellShield Offline Analyzer</span>
+      <span>CSET-213 Course Submission</span>
+    </footer>
+  </div>
+
+  <script>
+    let debounceTimer = null;
+    const pwdInput = document.getElementById('pwd-input');
+
+    // Live typing listener with 180ms debounce
+    pwdInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      const val = pwdInput.value;
+      if (!val) {
+        resetSingleView();
+        return;
+      }
+      debounceTimer = setTimeout(() => {
+        analyzeSingle(val);
+      }, 180);
+    });
+
+    function toggleVisibility() {
+      const btn = document.getElementById('toggle-vis');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        pwdInput.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-single').classList.add('hidden');
+      document.getElementById('tab-batch').classList.add('hidden');
+      document.getElementById('tab-logs').classList.add('hidden');
+
+      if (tab === 'single') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('tab-single').classList.remove('hidden');
+      } else if (tab === 'batch') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tab-batch').classList.remove('hidden');
+      } else if (tab === 'logs') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('tab-logs').classList.remove('hidden');
+        loadLogs();
+      }
+    }
+
+    function resetSingleView() {
+      document.getElementById('val-rating').textContent = '—';
+      document.getElementById('val-entropy').textContent = '0.0 bits';
+      document.getElementById('val-breach').textContent = '—';
+      document.getElementById('val-crack').textContent = '—';
+      document.getElementById('meta-sha1').textContent = '—';
+      document.getElementById('meta-length').textContent = '0 characters';
+      document.getElementById('meta-banned').textContent = 'None';
+
+      ['len8', 'len12', 'upper', 'lower', 'digit', 'symbol'].forEach(k => {
+        const item = document.getElementById('rule-' + k);
+        const ind = document.getElementById('ind-' + k);
+        item.classList.remove('pass');
+        ind.className = 'indicator fail';
+        ind.textContent = '✗';
+      });
+    }
+
+    async function analyzeSingle(password) {
+      try {
+        const res = await fetch('/api/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        updateUI(data);
+      } catch (err) {
+        console.error('Analysis error:', err);
+      }
+    }
+
+    function updateUI(d) {
+      // Rating badge
+      const ratingEl = document.getElementById('val-rating');
+      let ratingClass = 'weak';
+      let ratingText = 'WEAK';
+      if (d.rating.includes('STRONG')) {
+        ratingClass = 'strong';
+        ratingText = 'STRONG';
+      } else if (d.rating.includes('MEDIUM')) {
+        ratingClass = 'medium';
+        ratingText = 'MEDIUM';
+      }
+      ratingEl.innerHTML = `<span class="status-badge ${ratingClass}">${ratingText}</span>`;
+
+      // Entropy
+      document.getElementById('val-entropy').textContent = d.entropy_bits + ' bits';
+
+      // Breach
+      const breachEl = document.getElementById('val-breach');
+      if (d.is_breached) {
+        breachEl.innerHTML = `<span class="status-badge breached">BREACHED</span>`;
+      } else {
+        breachEl.innerHTML = `<span class="status-badge clean">CLEAN</span>`;
+      }
+
+      // Crack time
+      document.getElementById('val-crack').textContent = d.crack_time_estimate;
+
+      // Rules
+      const rules = [
+        { key: 'len8', ok: d.rules.length_ok },
+        { key: 'len12', ok: d.rules.length_recommended },
+        { key: 'upper', ok: d.rules.has_upper },
+        { key: 'lower', ok: d.rules.has_lower },
+        { key: 'digit', ok: d.rules.has_digit },
+        { key: 'symbol', ok: d.rules.has_symbol },
+      ];
+
+      rules.forEach(r => {
+        const item = document.getElementById('rule-' + r.key);
+        const ind = document.getElementById('ind-' + r.key);
+        if (r.ok) {
+          item.classList.add('pass');
+          ind.className = 'indicator pass';
+          ind.textContent = '✓';
+        } else {
+          item.classList.remove('pass');
+          ind.className = 'indicator fail';
+          ind.textContent = '✗';
+        }
+      });
+
+      // Metadata
+      document.getElementById('meta-sha1').textContent = d.sha1_hash;
+      document.getElementById('meta-length').textContent = d.password_length + ' characters';
+      
+      const bannedEl = document.getElementById('meta-banned');
+      if (d.banned_matches && d.banned_matches.length > 0) {
+        bannedEl.textContent = 'Flagged: ' + d.banned_matches.join(', ');
+        bannedEl.style.color = 'var(--accent-red)';
+      } else {
+        bannedEl.textContent = 'None';
+        bannedEl.style.color = 'var(--text-main)';
+      }
+    }
+
+    async function runBatchCheck() {
+      const text = document.getElementById('batch-input').value;
+      const lines = text.split('\n').map(s => s.trim()).filter(s => s.length > 0 && !s.startsWith('#'));
+      if (lines.length === 0) return;
+
+      const tbody = document.getElementById('batch-table-body');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #71717a;">Processing...</td></tr>';
+      document.getElementById('batch-results-panel').classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passwords: lines })
+        });
+        const list = await res.json();
+        
+        tbody.innerHTML = '';
+        list.forEach((item, idx) => {
+          const row = document.createElement('tr');
+          let rClass = 'weak';
+          let rText = 'WEAK';
+          if (item.rating.includes('STRONG')) { rClass = 'strong'; rText = 'STRONG'; }
+          else if (item.rating.includes('MEDIUM')) { rClass = 'medium'; rText = 'MEDIUM'; }
+
+          const breachBadge = item.is_breached 
+            ? '<span style="color:var(--accent-red)">YES</span>' 
+            : '<span style="color:var(--accent-green)">NO</span>';
+
+          row.innerHTML = `
+            <td>${idx + 1}</td>
+            <td style="font-family: inherit;">${escapeHtml(item.password)}</td>
+            <td>${item.entropy_bits}</td>
+            <td>${item.crack_time_estimate}</td>
+            <td><span class="status-badge ${rClass}">${rText}</span></td>
+            <td>${breachBadge}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color: red;">Error processing batch.</td></tr>';
+      }
+    }
+
+    async function loadLogs() {
+      const el = document.getElementById('log-content');
+      try {
+        const res = await fetch('/api/logs');
+        const text = await res.text();
+        el.textContent = text || 'No logs available.';
+      } catch (err) {
+        el.textContent = 'Error loading logs.';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+  </script>
+</body>
+</html>

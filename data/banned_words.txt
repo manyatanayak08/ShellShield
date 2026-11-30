@@ -1,0 +1,26 @@
+# Custom Banned Words List
+# ShellShield will flag passwords containing any of these words (case-insensitive)
+admin
+administrator
+password
+passcode
+secret
+welcome
+root
+login
+guest
+qwerty
+cset213
+student
+university
+college
+india
+delhi
+default
+master
+system
+user
+changeme
+123456
+test
+demo
