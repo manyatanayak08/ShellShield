@@ -3,44 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShellShield | Credential Threat Intelligence & Password Audit</title>
+  <title>ShellShield — Password Security Analyzer</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      /* Warm Palette */
+      --bg: #faf7f2;
       --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-dark: #cbd5e1;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --brand: #0f172a;
-      --brand-accent: #2563eb;
+      --border: #eae5dc;
+      --border-dark: #ded7cb;
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #857f77;
+      --brand: #292524;
+      --brand-accent: #c2410c; /* Warm Terracotta */
       
-      /* Security Semantic Palettes */
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
+      /* Semantic Alert Palettes (Warm tones) */
+      --danger: #b91c1c;
+      --danger-bg: #fff1f0;
       --danger-border: #fecaca;
       --danger-text: #991b1b;
       
-      --warning: #d97706;
+      --warning: #b45309;
       --warning-bg: #fffbeb;
       --warning-border: #fde68a;
       --warning-text: #92400e;
       
-      --success: #16a34a;
-      --success-bg: #f0fdf4;
+      --success: #15803d;
+      --success-bg: #f2fbf4;
       --success-border: #bbf7d0;
       --success-text: #166534;
       
-      --info: #0284c7;
-      --info-bg: #f0f9ff;
-      --info-border: #bae6fd;
-      
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: "SF Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+      --font-mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
       --radius: 6px;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-sm: 0 1px 2px 0 rgba(41, 37, 36, 0.04);
+      --shadow-md: 0 4px 6px -1px rgba(41, 37, 36, 0.04), 0 2px 4px -2px rgba(41, 37, 36, 0.04);
     }
 
     * {
@@ -65,8 +62,8 @@
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 28px;
-      height: 60px;
+      padding: 0 32px;
+      height: 72px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -78,14 +75,14 @@
     .brand-section {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand-logo {
-      width: 32px;
-      height: 32px;
-      background: #0f172a;
-      color: #ffffff;
+      width: 38px;
+      height: 38px;
+      background: var(--brand);
+      color: #faf7f2;
       border-radius: var(--radius);
       display: flex;
       align-items: center;
@@ -94,23 +91,10 @@
     }
 
     .brand-name {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
       color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-subtitle {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 400;
-      border-left: 1px solid var(--border);
-      padding-left: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
     .system-status {
@@ -124,12 +108,13 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: #f1f5f9;
+      background: #f5f2eb;
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 9999px;
       font-size: 12px;
       color: var(--text-secondary);
+      font-weight: 500;
     }
 
     .status-indicator-dot {
@@ -139,11 +124,11 @@
       background: var(--success);
     }
 
-    /* Sub-nav / Breadcrumbs / Tabs */
+    /* Navigation Tabs */
     .nav-bar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 0 28px;
+      padding: 0 32px;
       display: flex;
       gap: 32px;
     }
@@ -154,7 +139,7 @@
       border-bottom: 2px solid transparent;
       padding: 14px 0;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
       display: flex;
@@ -170,36 +155,19 @@
     .nav-tab.active {
       color: var(--brand-accent);
       border-bottom-color: var(--brand-accent);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    /* Main Workspace Layout */
+    /* Main Workspace */
     .app-body {
       flex: 1;
       max-width: 1180px;
       width: 100%;
       margin: 0 auto;
-      padding: 28px 24px 60px 24px;
+      padding: 32px 24px 60px 24px;
     }
 
-    .section-header {
-      margin-bottom: 20px;
-    }
-
-    .section-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
-    }
-
-    .section-description {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Enterprise 2-Column Dashboard Grid */
+    /* 2-Column Dashboard */
     .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr 380px;
@@ -219,7 +187,7 @@
     .card-header {
       padding: 14px 18px;
       border-bottom: 1px solid var(--border);
-      background: #fafafa;
+      background: #fdfbf7;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -231,16 +199,13 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .card-body {
-      padding: 20px;
+      padding: 22px;
     }
 
-    /* Target Input & Strength Meter */
+    /* Input & Strength Meter */
     .target-input-wrapper {
       display: flex;
       border: 1px solid var(--border-dark);
@@ -248,12 +213,11 @@
       background: var(--surface);
       overflow: hidden;
       transition: all 0.15s ease;
-      box-shadow: var(--shadow-sm);
     }
 
     .target-input-wrapper:focus-within {
       border-color: var(--brand-accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
     }
 
     .target-input {
@@ -268,7 +232,7 @@
     }
 
     .input-action-btn {
-      background: #f8fafc;
+      background: #fbf9f4;
       border: none;
       border-left: 1px solid var(--border);
       padding: 0 16px;
@@ -280,11 +244,10 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s ease;
     }
 
     .input-action-btn:hover {
-      background: #f1f5f9;
+      background: #f2ede4;
       color: var(--text-primary);
     }
 
@@ -304,7 +267,7 @@
 
     .meter-track {
       height: 6px;
-      background: #e2e8f0;
+      background: #eae5dc;
       border-radius: 9999px;
       display: flex;
       gap: 4px;
@@ -314,7 +277,7 @@
     .meter-segment {
       flex: 1;
       height: 100%;
-      background: #e2e8f0;
+      background: #eae5dc;
       border-radius: 2px;
       transition: background-color 0.25s ease;
     }
@@ -326,7 +289,7 @@
       border-radius: var(--radius);
       border: 1px solid var(--border);
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
       font-size: 13px;
     }
@@ -335,23 +298,24 @@
       background: var(--danger-bg);
       border-color: var(--danger-border);
       color: var(--danger-text);
+      font-weight: 600;
     }
 
     .threat-banner.success {
       background: var(--success-bg);
       border-color: var(--success-border);
       color: var(--success-text);
+      font-weight: 600;
     }
 
     .threat-banner.neutral {
-      background: #f8fafc;
+      background: #fdfbf7;
       border-color: var(--border);
       color: var(--text-muted);
     }
 
     .banner-title {
       font-weight: 700;
-      margin-bottom: 2px;
     }
 
     /* Metrics Grid */
@@ -366,7 +330,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 16px;
-      background: #fafafa;
+      background: #fdfbf7;
     }
 
     .metric-caption {
@@ -384,12 +348,6 @@
       color: var(--text-primary);
     }
 
-    .metric-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
     /* Side Panel Components */
     .rule-checklist {
       list-style: none;
@@ -405,7 +363,7 @@
       font-size: 13px;
       color: var(--text-secondary);
       padding: 6px 0;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f6f3ed;
     }
 
     .rule-row:last-child {
@@ -414,7 +372,7 @@
 
     .rule-row.pass {
       color: var(--text-primary);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .badge {
@@ -424,7 +382,7 @@
       padding: 2px 8px;
       border-radius: 4px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.02em;
     }
 
@@ -446,7 +404,7 @@
       flex-direction: column;
       gap: 4px;
       padding: 10px 0;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f6f3ed;
     }
 
     .crypto-spec-row:last-child {
@@ -465,7 +423,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f8fafc;
+      background: #faf7f2;
       border: 1px solid var(--border);
       padding: 6px 10px;
       border-radius: 4px;
@@ -504,16 +462,17 @@
       border-radius: var(--radius);
       outline: none;
       resize: vertical;
+      background: #ffffff;
     }
 
     .batch-input-area:focus {
       border-color: var(--brand-accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
     }
 
     .btn-primary {
       background: var(--brand);
-      color: #ffffff;
+      color: #faf7f2;
       border: 1px solid var(--brand);
       padding: 10px 18px;
       font-size: 13px;
@@ -527,11 +486,11 @@
     }
 
     .btn-primary:hover {
-      background: #1e293b;
+      background: #44403c;
     }
 
     .btn-secondary {
-      background: var(--surface);
+      background: #faf7f2;
       color: var(--text-primary);
       border: 1px solid var(--border-dark);
       padding: 8px 14px;
@@ -546,7 +505,7 @@
     }
 
     .btn-secondary:hover {
-      background: #f8fafc;
+      background: #ede8df;
     }
 
     .data-table {
@@ -563,7 +522,7 @@
     }
 
     .data-table th {
-      background: #f8fafc;
+      background: #fbf9f4;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
@@ -572,13 +531,13 @@
     }
 
     .data-table tr:hover {
-      background: #f8fafc;
+      background: #fbf9f4;
     }
 
     /* Audit Log Viewer */
     .log-terminal-window {
-      background: #0f172a;
-      color: #cbd5e1;
+      background: #1c1917;
+      color: #e7e5e4;
       font-family: var(--font-mono);
       font-size: 12px;
       line-height: 1.6;
@@ -587,7 +546,7 @@
       max-height: 440px;
       overflow-y: auto;
       white-space: pre-wrap;
-      border: 1px solid #1e293b;
+      border: 1px solid #292524;
     }
 
     .hidden {
@@ -598,18 +557,13 @@
     footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 20px 28px;
+      padding: 20px 32px;
       font-size: 12px;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: auto;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 20px;
     }
   </style>
 </head>
@@ -619,23 +573,20 @@
   <header class="topbar">
     <div class="brand-section">
       <div class="brand-logo">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           <path d="M9 12l2 2 4-4"/>
         </svg>
       </div>
-      <div>
-        <div class="brand-name">
-          ShellShield
-          <span class="brand-subtitle">Credential Threat Engine</span>
-        </div>
+      <div class="brand-name">
+        ShellShield
       </div>
     </div>
 
     <div class="system-status">
       <div class="status-pill">
         <span class="status-indicator-dot"></span>
-        <span>Offline Threat Engine Active</span>
+        <span>Offline Engine</span>
       </div>
       <div class="status-pill">
         <span>Dataset:</span>
@@ -661,14 +612,14 @@
         <line x1="16" y1="17" x2="8" y2="17"/>
         <polyline points="10 9 9 9 8 9"/>
       </svg>
-      Bulk File Assessment
+      Bulk Assessment
     </button>
     <button class="nav-tab" onclick="switchTab('logs')">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="4 17 10 11 4 5"/>
         <line x1="12" y1="19" x2="20" y2="19"/>
       </svg>
-      Security Audit Trail
+      Audit Trail
     </button>
   </nav>
 
@@ -677,23 +628,17 @@
 
     <!-- TAB 1: CREDENTIAL AUDIT -->
     <section id="tab-single">
-      <div class="section-header">
-        <h1 class="section-title">Target Credential Audit</h1>
-        <p class="section-description">Instant offline entropy computation, breach correlation, and cryptographic hashing</p>
-      </div>
-
       <div class="dashboard-grid">
-        <!-- Left Column: Primary Analysis -->
+        <!-- Left Column -->
         <div style="display: flex; flex-direction: column; gap: 24px;">
           
           <div class="card">
             <div class="card-header">
               <span class="card-title">Credential Under Evaluation</span>
-              <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Zero External Network Transmission</span>
             </div>
             <div class="card-body">
               <div class="target-input-wrapper">
-                <input type="password" id="target-pwd" class="target-input" placeholder="Enter target credential..." autofocus autocomplete="off" spellcheck="false">
+                <input type="password" id="target-pwd" class="target-input" placeholder="Password" autofocus autocomplete="off" spellcheck="false">
                 <button type="button" class="input-action-btn" id="toggle-vis-btn" onclick="toggleVisibility()">
                   <svg id="vis-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -707,7 +652,7 @@
               <div class="strength-meter-container">
                 <div class="strength-meter-labels">
                   <span>Entropy Posture Score</span>
-                  <span id="meter-label">Awaiting input...</span>
+                  <span id="meter-label">—</span>
                 </div>
                 <div class="meter-track">
                   <div class="meter-segment" id="seg-1"></div>
@@ -719,41 +664,34 @@
 
               <!-- Threat Alert Banner -->
               <div class="threat-banner neutral" id="threat-banner">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"/>
                   <line x1="12" y1="16" x2="12" y2="12"/>
                   <line x1="12" y1="8" x2="12.01" y2="8"/>
                 </svg>
-                <div>
-                  <div class="banner-title" id="banner-headline">Ready for Analysis</div>
-                  <div id="banner-desc">Type a credential above to trigger local verification against known breaches and entropy tables.</div>
-                </div>
+                <span class="banner-title" id="banner-headline">Awaiting Credential Input</span>
               </div>
 
               <!-- Metrics Summary Grid -->
               <div class="metrics-summary-grid">
                 <div class="metric-box">
-                  <div class="metric-caption">Shannon Information Entropy</div>
+                  <div class="metric-caption">Shannon Entropy</div>
                   <div class="metric-data" id="metric-entropy">0.0 <span style="font-size: 13px; font-weight: 500;">bits</span></div>
-                  <div class="metric-sub" id="metric-entropy-sub">Target: ≥ 60.0 bits for robust defense</div>
                 </div>
 
                 <div class="metric-box">
-                  <div class="metric-caption">Brute-Force Resistance</div>
+                  <div class="metric-caption">Brute-Force Estimate</div>
                   <div class="metric-data" id="metric-crack">—</div>
-                  <div class="metric-sub">Offline attacker @ 10 GH/s cluster</div>
                 </div>
 
                 <div class="metric-box">
-                  <div class="metric-caption">Breach Exposure Check</div>
+                  <div class="metric-caption">Breach Exposure</div>
                   <div class="metric-data" id="metric-breach">—</div>
-                  <div class="metric-sub">Matched against 14.3M verified leaks</div>
                 </div>
 
                 <div class="metric-box">
                   <div class="metric-caption">Classification</div>
                   <div class="metric-data" id="metric-rating">—</div>
-                  <div class="metric-sub">NIST & Entropy threshold rating</div>
                 </div>
               </div>
 
@@ -767,9 +705,7 @@
               <span class="badge pass" id="banned-status-badge">PASS</span>
             </div>
             <div class="card-body">
-              <p style="font-size: 13px; color: var(--text-secondary);" id="banned-desc">
-                No institutional, corporate, or trivial dictionary terms identified.
-              </p>
+              <span style="font-size: 13px; color: var(--text-secondary);" id="banned-desc">None</span>
             </div>
           </div>
 
@@ -820,7 +756,7 @@
             </div>
             <div class="card-body">
               <div class="crypto-spec-row">
-                <span class="crypto-label">SHA-1 Hash Digest</span>
+                <span class="crypto-label">SHA-1 Digest</span>
                 <div class="crypto-val-box">
                   <span class="crypto-val" id="crypto-sha1">None</span>
                   <button type="button" class="copy-btn" title="Copy SHA-1" onclick="copySha1()">
@@ -835,14 +771,7 @@
               <div class="crypto-spec-row">
                 <span class="crypto-label">Character Count</span>
                 <div class="crypto-val-box">
-                  <span class="crypto-val" id="crypto-len">0 bytes</span>
-                </div>
-              </div>
-
-              <div class="crypto-spec-row">
-                <span class="crypto-label">Local Hash Lookup Latency</span>
-                <div class="crypto-val-box">
-                  <span class="crypto-val" style="color: var(--success); font-weight: 600;">&lt; 1 ms (POSIX mmap)</span>
+                  <span class="crypto-val" id="crypto-len">0 characters</span>
                 </div>
               </div>
             </div>
@@ -854,27 +783,21 @@
 
     <!-- TAB 2: BULK FILE ASSESSMENT -->
     <section id="tab-batch" class="hidden">
-      <div class="section-header">
-        <h1 class="section-title">Bulk Credential Assessment</h1>
-        <p class="section-description">Multi-line batch evaluation with simultaneous breach exposure analysis</p>
-      </div>
-
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Input Dataset (Line-Delimited)</span>
-          <span style="font-size: 11px; color: var(--text-muted);">Paste raw credentials below</span>
+          <span class="card-title">Bulk Credential Assessment</span>
         </div>
         <div class="card-body">
-          <textarea id="batch-textarea" class="batch-input-area" placeholder="123456&#10;dragon&#10;Admin@2024!&#10;K9#mQ!9vLz$2@Wp&#10;superman"></textarea>
+          <textarea id="batch-textarea" class="batch-input-area" placeholder="Enter passwords, one per line..."></textarea>
           <div style="margin-top: 14px; display: flex; gap: 12px;">
             <button class="btn-primary" onclick="runBulkAssessment()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="5 3 19 12 5 21 5 3"/>
               </svg>
-              Execute Batch Audit
+              Execute Audit
             </button>
             <button class="btn-secondary" onclick="loadSampleData()">
-              Load Sample Data
+              Sample Data
             </button>
           </div>
 
@@ -887,11 +810,11 @@
               <thead>
                 <tr>
                   <th style="width: 40px;">#</th>
-                  <th>Target Credential</th>
-                  <th>Entropy (bits)</th>
+                  <th>Credential</th>
+                  <th>Entropy</th>
                   <th>Crack Projection</th>
                   <th>Breach Database</th>
-                  <th>Security Posture</th>
+                  <th>Posture</th>
                 </tr>
               </thead>
               <tbody id="batch-tbody"></tbody>
@@ -903,20 +826,15 @@
 
     <!-- TAB 3: AUDIT LOG TRAIL -->
     <section id="tab-logs" class="hidden">
-      <div class="section-header">
-        <h1 class="section-title">Security Audit Log Trail</h1>
-        <p class="section-description">Persistent, timestamped event log generated from logs/reports.log</p>
-      </div>
-
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Log File Monitor: logs/reports.log</span>
+          <span class="card-title">Audit Trail</span>
           <button class="btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="loadLogs()">
-            Refresh Stream
+            Refresh
           </button>
         </div>
         <div class="card-body">
-          <div class="log-terminal-window" id="log-view">Loading audit trail...</div>
+          <div class="log-terminal-window" id="log-view">Loading...</div>
         </div>
       </div>
     </section>
@@ -930,11 +848,10 @@
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
         <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
       </svg>
-      <span>ShellShield Engine v1.0 — Offline Threat Intelligence</span>
+      <span>ShellShield Offline Engine</span>
     </div>
-    <div class="footer-links">
-      <span>14,344,392 Records Active</span>
-      <span>SHA-1 Hashing</span>
+    <div>
+      <span id="footer-status">Ready</span>
     </div>
   </footer>
 
@@ -985,26 +902,25 @@
     }
 
     function resetView() {
-      document.getElementById('meter-label').textContent = 'Awaiting input...';
+      document.getElementById('meter-label').textContent = '—';
       for (let i = 1; i <= 4; i++) {
-        document.getElementById('seg-' + i).style.backgroundColor = '#e2e8f0';
+        document.getElementById('seg-' + i).style.backgroundColor = 'var(--border)';
       }
 
       const banner = document.getElementById('threat-banner');
       banner.className = 'threat-banner neutral';
-      document.getElementById('banner-headline').textContent = 'Ready for Analysis';
-      document.getElementById('banner-desc').textContent = 'Type a credential above to trigger local verification against known breaches and entropy tables.';
+      document.getElementById('banner-headline').textContent = 'Awaiting Credential Input';
 
       document.getElementById('metric-entropy').innerHTML = '0.0 <span style="font-size: 13px; font-weight: 500;">bits</span>';
       document.getElementById('metric-crack').textContent = '—';
       document.getElementById('metric-breach').textContent = '—';
       document.getElementById('metric-rating').textContent = '—';
       document.getElementById('crypto-sha1').textContent = 'None';
-      document.getElementById('crypto-len').textContent = '0 bytes';
+      document.getElementById('crypto-len').textContent = '0 characters';
 
       document.getElementById('banned-status-badge').className = 'badge pass';
       document.getElementById('banned-status-badge').textContent = 'PASS';
-      document.getElementById('banned-desc').textContent = 'No institutional, corporate, or trivial dictionary terms identified.';
+      document.getElementById('banned-desc').textContent = 'None';
 
       ['len8', 'len12', 'upper', 'lower', 'digit', 'symbol'].forEach(k => {
         const row = document.getElementById('row-' + k);
@@ -1030,7 +946,6 @@
     }
 
     function renderAnalysis(d) {
-      // 1. Posture & Meter
       const entropy = d.entropy_bits;
       const isBreached = d.is_breached;
       const seg1 = document.getElementById('seg-1');
@@ -1038,60 +953,55 @@
       const seg3 = document.getElementById('seg-3');
       const seg4 = document.getElementById('seg-4');
 
-      [seg1, seg2, seg3, seg4].forEach(s => s.style.backgroundColor = '#e2e8f0');
+      [seg1, seg2, seg3, seg4].forEach(s => s.style.backgroundColor = 'var(--border)');
 
-      let ratingText = d.rating;
       let postureLabel = "CRITICAL / WEAK";
-      let postureColor = "#dc2626";
+      let postureColor = "var(--danger)";
 
       if (isBreached) {
-        seg1.style.backgroundColor = '#dc2626';
-        postureLabel = "COMPROMISED (IN BREACH)";
-        postureColor = "#dc2626";
+        seg1.style.backgroundColor = 'var(--danger)';
+        postureLabel = "EXPOSED IN BREACH";
+        postureColor = "var(--danger)";
       } else if (d.rating.includes('STRONG')) {
-        seg1.style.backgroundColor = '#16a34a';
-        seg2.style.backgroundColor = '#16a34a';
-        seg3.style.backgroundColor = '#16a34a';
-        seg4.style.backgroundColor = '#16a34a';
+        seg1.style.backgroundColor = 'var(--success)';
+        seg2.style.backgroundColor = 'var(--success)';
+        seg3.style.backgroundColor = 'var(--success)';
+        seg4.style.backgroundColor = 'var(--success)';
         postureLabel = "ROBUST / STRONG";
-        postureColor = "#16a34a";
+        postureColor = "var(--success)";
       } else if (d.rating.includes('MEDIUM')) {
-        seg1.style.backgroundColor = '#d97706';
-        seg2.style.backgroundColor = '#d97706';
-        seg3.style.backgroundColor = '#d97706';
-        postureLabel = "MODERATE / ACCEPTABLE";
-        postureColor = "#d97706";
+        seg1.style.backgroundColor = 'var(--warning)';
+        seg2.style.backgroundColor = 'var(--warning)';
+        seg3.style.backgroundColor = 'var(--warning)';
+        postureLabel = "MODERATE";
+        postureColor = "var(--warning)";
       } else {
-        seg1.style.backgroundColor = '#dc2626';
-        seg2.style.backgroundColor = '#dc2626';
+        seg1.style.backgroundColor = 'var(--danger)';
+        seg2.style.backgroundColor = 'var(--danger)';
         postureLabel = "VULNERABLE / WEAK";
-        postureColor = "#dc2626";
+        postureColor = "var(--danger)";
       }
 
       document.getElementById('meter-label').textContent = postureLabel;
       document.getElementById('meter-label').style.color = postureColor;
 
-      // 2. Threat Banner
+      // Threat Banner
       const banner = document.getElementById('threat-banner');
       if (isBreached) {
         banner.className = 'threat-banner danger';
-        document.getElementById('banner-headline').textContent = 'CRITICAL EXPOSURE DETECTED';
-        document.getElementById('banner-desc').textContent = 'This credential exists inside known breach archives (RockYou dataset). It is susceptible to instantaneous credential-stuffing attacks.';
+        document.getElementById('banner-headline').textContent = 'CRITICAL EXPOSURE DETECTED (FOUND IN ROCKYOU)';
       } else if (d.banned_matches && d.banned_matches.length > 0) {
         banner.className = 'threat-banner danger';
-        document.getElementById('banner-headline').textContent = 'POLICY VIOLATION DETECTED';
-        document.getElementById('banner-desc').textContent = 'Password contains blacklisted dictionary token(s): ' + d.banned_matches.join(', ');
+        document.getElementById('banner-headline').textContent = 'BLACKLISTED KEYWORD DETECTED: ' + d.banned_matches.join(', ');
       } else if (d.rating.includes('STRONG')) {
         banner.className = 'threat-banner success';
         document.getElementById('banner-headline').textContent = 'CREDENTIAL COMPLIANT & UNCOMPROMISED';
-        document.getElementById('banner-desc').textContent = 'High entropy density verified. No correlations found in 14.3M breach archives.';
       } else {
         banner.className = 'threat-banner neutral';
-        document.getElementById('banner-headline').textContent = 'SUB-OPTIMAL CREDENTIAL COMPLEXITY';
-        document.getElementById('banner-desc').textContent = 'Credential is not currently in the breach dataset, but exhibits moderate to low entropy resistance.';
+        document.getElementById('banner-headline').textContent = 'SUB-OPTIMAL COMPLEXITY';
       }
 
-      // 3. Metrics
+      // Metrics
       document.getElementById('metric-entropy').innerHTML = `${d.entropy_bits} <span style="font-size: 13px; font-weight: 500;">bits</span>`;
       document.getElementById('metric-crack').textContent = d.crack_time_estimate;
       
@@ -1105,7 +1015,7 @@
       const ratingEl = document.getElementById('metric-rating');
       ratingEl.innerHTML = `<span style="color: ${postureColor}; font-weight: 700;">${d.rating.split(' ')[0]}</span>`;
 
-      // 4. Hygiene Checklist
+      // Rules
       const rules = [
         { k: 'len8', ok: d.rules.length_ok },
         { k: 'len12', ok: d.rules.length_recommended },
@@ -1129,21 +1039,21 @@
         }
       });
 
-      // 5. Cryptography
+      // Cryptography
       document.getElementById('crypto-sha1').textContent = d.sha1_hash;
-      document.getElementById('crypto-len').textContent = `${d.password_length} characters (${d.password_length} bytes)`;
+      document.getElementById('crypto-len').textContent = `${d.password_length} characters`;
 
-      // 6. Banned words
+      // Banned words
       const bBadge = document.getElementById('banned-status-badge');
       const bDesc = document.getElementById('banned-desc');
       if (d.banned_matches && d.banned_matches.length > 0) {
         bBadge.className = 'badge fail';
         bBadge.textContent = 'MATCH FOUND';
-        bDesc.innerHTML = `<span style="color: var(--danger); font-weight: 600;">Flagged terms:</span> ${escapeHtml(d.banned_matches.join(', '))}`;
+        bDesc.innerHTML = `<span style="color: var(--danger); font-weight: 600;">Flagged:</span> ${escapeHtml(d.banned_matches.join(', '))}`;
       } else {
         bBadge.className = 'badge pass';
         bBadge.textContent = 'PASS';
-        bDesc.textContent = 'No institutional, corporate, or trivial dictionary terms identified.';
+        bDesc.textContent = 'None';
       }
     }
 
@@ -1155,7 +1065,7 @@
       const wrapper = document.getElementById('batch-results-wrapper');
       const tbody = document.getElementById('batch-tbody');
       wrapper.classList.remove('hidden');
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">Analyzing candidate records...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">Analyzing records...</td></tr>';
 
       try {
         const res = await fetch('/api/batch', {
@@ -1179,7 +1089,7 @@
             ? '<span class="badge fail">EXPOSED</span>'
             : (item.rating.includes('STRONG') 
                 ? '<span class="badge pass">STRONG</span>' 
-                : (item.rating.includes('MEDIUM') ? '<span class="badge" style="background:#fffbeb;color:#92400e;border:1px solid #fde68a;">MEDIUM</span>' : '<span class="badge fail">WEAK</span>'));
+                : (item.rating.includes('MEDIUM') ? '<span class="badge" style="background:var(--warning-bg);color:var(--warning-text);border:1px solid var(--warning-border);">MEDIUM</span>' : '<span class="badge fail">WEAK</span>'));
 
           const breachVal = item.is_breached
             ? '<span style="color:var(--danger);font-weight:600;">Found in RockYou</span>'
