@@ -25,6 +25,13 @@ else
     BREACH_FILE="$DATA_DIR/breach_list.txt"
     BREACH_DB_NAME="SecLists Top 10,000 Common Credentials"
 fi
+
+BREACH_ARGS=(-b "$BREACH_FILE")
+if [ -f "$DATA_DIR/sha1_breach_list.txt" ] && [ -s "$DATA_DIR/sha1_breach_list.txt" ]; then
+    BREACH_ARGS+=("$DATA_DIR/sha1_breach_list.txt")
+    BREACH_DB_NAME="$BREACH_DB_NAME + SHA-1 Hash DB"
+fi
+
 BANNED_FILE="$DATA_DIR/banned_words.txt"
 LOG_FILE="logs/reports.log"
 
@@ -111,7 +118,7 @@ single_check() {
 
     echo ""
     # Execute Python core engine
-    $PY_CMD checker.py -p "$password" -b "$BREACH_FILE" -w "$BANNED_FILE"
+    $PY_CMD checker.py -p "$password" "${BREACH_ARGS[@]}" -w "$BANNED_FILE"
 
     # Log the event with timestamp
     # Note: For privacy in logs, we record length and SHA-1 hash instead of plain password
@@ -171,7 +178,7 @@ batch_check() {
 
         # Call python to parse JSON output for bash processing
         local json_data
-        json_data=$($PY_CMD checker.py -p "$pwd" -b "$BREACH_FILE" -w "$BANNED_FILE" --json 2>/dev/null)
+        json_data=$($PY_CMD checker.py -p "$pwd" "${BREACH_ARGS[@]}" -w "$BANNED_FILE" --json 2>/dev/null)
 
         local entropy
         local crack_time

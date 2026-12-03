@@ -24,16 +24,23 @@ PORT = 5000
 DATA_DIR = "data"
 LOG_FILE = os.path.join("logs", "reports.log")
 
-# Select the most comprehensive database available
+# Select all available breach databases (plaintext + SHA-1 hash list)
+BREACH_FILES = []
+_db_labels = []
+
 if os.path.exists(os.path.join(DATA_DIR, "rockyou.txt")):
-    BREACH_FILE = os.path.join(DATA_DIR, "rockyou.txt")
-    DB_NAME = "RockYou.txt (14.3M Passwords)"
+    BREACH_FILES.append(os.path.join(DATA_DIR, "rockyou.txt"))
+    _db_labels.append("RockYou.txt (14.3M)")
 elif os.path.exists(os.path.join(DATA_DIR, "breach_list.txt")):
-    BREACH_FILE = os.path.join(DATA_DIR, "breach_list.txt")
-    DB_NAME = "SecLists Top 10k"
-else:
-    BREACH_FILE = None
-    DB_NAME = "None (Wordlist missing)"
+    BREACH_FILES.append(os.path.join(DATA_DIR, "breach_list.txt"))
+    _db_labels.append("SecLists Top 10k")
+
+if os.path.exists(os.path.join(DATA_DIR, "sha1_breach_list.txt")):
+    BREACH_FILES.append(os.path.join(DATA_DIR, "sha1_breach_list.txt"))
+    _db_labels.append("SHA-1 DB (10k)")
+
+BREACH_FILE = BREACH_FILES if BREACH_FILES else None
+DB_NAME = " + ".join(_db_labels) if _db_labels else "None (Wordlist missing)"
 
 BANNED_FILE = os.path.join(DATA_DIR, "banned_words.txt")
 if not os.path.exists(BANNED_FILE):

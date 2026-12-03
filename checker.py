@@ -119,34 +119,38 @@ def estimate_time_to_crack(password: str) -> str:
         return "Millions of years (Practically Uncrackable)"
 
 
-def check_breach(password: str, breach_file_path: str = None) -> Tuple[bool, str]:
+def _search_single_breach_file(password: str, sha1_hash: str, breach_file_path: str) -> bool:
     """
-    Calculates SHA-1 hash of the password and checks if it exists in the local breach wordlist.
-    Uses memory mapping (mmap) for blazing fast O(1)/sub-second lookup across 14+ million passwords.
+    Searches a single breach file (plaintext or SHA-1 hashes) using mmap for fast lookup.
+    Handles both LF (\\n) and CRLF (\\r\\n) line endings.
     """
-    sha1_hash = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
-
-    if not breach_file_path:
-        return False, sha1_hash
-
     try:
-        target_plain = b"\n" + password.encode("utf-8", errors="ignore") + b"\n"
-        target_hash = b"\n" + sha1_hash.encode("ascii") + b"\n"
-        first_plain = password.encode("utf-8", errors="ignore") + b"\n"
+        plain_bytes = password.encode("utf-8", errors="ignore")
+        hash_bytes = sha1_hash.encode("ascii")
 
         with open(breach_file_path, "rb") as file:
             # Check for empty file
             file.seek(0, 2)
-            if file.tell() == 0:
-                return False, sha1_hash
+            file_size = file.tell()
+            if file_size == 0:
+                return False
             file.seek(0)
 
             with mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as s:
-                if s.find(target_plain) != -1 or s.find(target_hash) != -1:
-                    return True, sha1_hash
-                # Check first line
-                if s[:len(first_plain)] == first_plain or s[:len(target_hash)-1] == target_hash[1:]:
-                    return True, sha1_hash
+                for token in (plain_bytes, hash_bytes):
+                    # Middle of file (LF or CRLF)
+                    if s.find(b"\n" + token + b"\n") != -1 or s.find(b"\n" + token + b"\r\n") != -1:
+                        return True
+                    # First line (followed by LF, CRLF, or EOF)
+                    if (
+                        s[:len(token) + 1] == token + b"\n"
+                        or s[:len(token) + 2] == token + b"\r\n"
+                        or (file_size == len(token) and s[:len(token)] == token)
+                    ):
+                        return True
+                    # Last line without trailing newline
+                    if file_size > len(token) and s[-(len(token) + 1):] == b"\n" + token:
+                        return True
     except (FileNotFoundError, OSError, ValueError):
         # Fallback to standard streaming line iteration if mmap fails
         try:
@@ -154,9 +158,27 @@ def check_breach(password: str, breach_file_path: str = None) -> Tuple[bool, str
                 for line in file:
                     cleaned_line = line.strip()
                     if cleaned_line == password or cleaned_line.upper() == sha1_hash:
-                        return True, sha1_hash
+                        return True
         except FileNotFoundError:
-            return False, sha1_hash
+            return False
+
+    return False
+
+
+def check_breach(password: str, breach_file_path=None) -> Tuple[bool, str]:
+    """
+    Calculates SHA-1 hash of the password and checks if it exists in one or more local breach wordlists.
+    Supports both plaintext lists (e.g., rockyou.txt) and SHA-1 hash lists (e.g., sha1_breach_list.txt).
+    """
+    sha1_hash = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+
+    if not breach_file_path:
+        return False, sha1_hash
+
+    paths = [breach_file_path] if isinstance(breach_file_path, str) else list(breach_file_path)
+    for path in paths:
+        if path and _search_single_breach_file(password, sha1_hash, path):
+            return True, sha1_hash
 
     return False, sha1_hash
 
@@ -297,9 +319,9 @@ def main():
     )
     parser.add_argument(
         "-b", "--breach-list",
-        type=str,
+        nargs="+",
         default=None,
-        help="Path to file containing breached passwords or SHA-1 hashes"
+        help="Path(s) to file(s) containing breached passwords or SHA-1 hashes"
     )
     parser.add_argument(
         "-w", "--banned-words",
